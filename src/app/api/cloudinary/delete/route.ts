@@ -5,7 +5,7 @@ import { deleteCloudinaryAsset } from '@/lib/cloudinary';
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
-    const body = await req.json();
+    const body = (await req.json()) as any;
 
     if (!body.publicId) {
       return NextResponse.json({ error: 'publicId is required' }, { status: 400 });

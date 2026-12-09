@@ -13,11 +13,17 @@ interface ProjectsProps {
 
 export default function Projects({ initialProjects }: ProjectsProps) {
   const allProjects = initialProjects && initialProjects.length > 0 ? initialProjects : PROJECTS;
+  const explicitlyShown = allProjects.filter((project: any) => project.showOnHome === true);
   const featuredProjects = FEATURED_PROJECT_IDS.map((id) =>
-    allProjects.find((project: any) => project.id === id)
+    allProjects.find((project: any) => project.id === id && project.showOnHome !== false)
   ).filter(Boolean) as any[];
 
-  const displayProjects = featuredProjects.length > 0 ? featuredProjects : allProjects.slice(0, 3);
+  const displayProjects =
+    explicitlyShown.length > 0
+      ? explicitlyShown
+      : featuredProjects.length > 0
+      ? featuredProjects
+      : allProjects.filter((p: any) => p.showOnHome !== false).slice(0, 3);
 
   const gridRef = useRef<HTMLDivElement>(null);
   const visible = useInView(gridRef);

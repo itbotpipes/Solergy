@@ -17,6 +17,8 @@
 .DS_Store
 *.pem
 .env*.local
+.dev.vars
+.dev.vars.*
 tsconfig.tsbuildinfo
 
 npm-debug.log*
@@ -26,3 +28,6 @@ yarn-error.log*
 # archives
 *.zip
 
+/dist/
+.vinext/
+.cloudflare/

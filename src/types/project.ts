@@ -79,6 +79,7 @@ export interface Project {
   badge?: string;
   chartValues?: ProjectChartValues;
   otherProjectIds?: string[];
+  showOnHome?: boolean;
 }
 
 export function getProjectImageUrl(img: string | StaticImageData | undefined): string {

@@ -11,7 +11,7 @@ const FOOTER_COLUMNS = [
       { label: 'Our Services', href: '/#services' },
       { label: 'Projects', href: '/projects' },
       { label: 'Why Choose Us', href: '/#why-solergy' },
-      { label: 'Testimonials', href: '/#testimonials' },
+      // { label: 'Testimonials', href: '/#testimonials' },
       { label: 'Contact Us', href: '/contact' },
     ],
   },

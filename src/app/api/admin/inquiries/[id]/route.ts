@@ -32,7 +32,7 @@ export async function PUT(
   try {
     await requireAdmin();
     const { id } = await params;
-    const body = await req.json();
+    const body = (await req.json()) as any;
 
     if (body.status) {
       await updateInquiryStatus(id, body.status as InquiryStatus);
@@ -54,7 +54,7 @@ export async function POST(
   try {
     const session = await requireAdmin();
     const { id } = await params;
-    const body = await req.json();
+    const body = (await req.json()) as any;
 
     if (!body.content || typeof body.content !== 'string') {
       return NextResponse.json({ error: 'Note content is required' }, { status: 400 });

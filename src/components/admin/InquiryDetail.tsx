@@ -54,7 +54,7 @@ export default function InquiryDetail({ inquiry }: InquiryDetailProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: newNote }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as any;
       if (data.inquiry?.notes) {
         setNotes(data.inquiry.notes);
       } else {

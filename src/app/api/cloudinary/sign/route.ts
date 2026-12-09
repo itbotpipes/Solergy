@@ -13,10 +13,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => ({}));
+    const body = (await req.json().catch(() => ({}))) as any;
     const folder = body.folder || 'solergy/products/gallery';
 
-    const signatureData = generateUploadSignature(folder);
+    const signatureData = await generateUploadSignature(folder);
     return NextResponse.json(signatureData);
   } catch (err: any) {
     if (err.message === 'UNAUTHORIZED' || err.message === 'FORBIDDEN') {

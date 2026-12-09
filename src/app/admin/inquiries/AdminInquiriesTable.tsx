@@ -89,7 +89,7 @@ export default function AdminInquiriesTable({
             onClick={async () => {
               try {
                 const res = await fetch("/api/admin/inquiries");
-                const data = await res.json();
+                const data = (await res.json()) as any;
                 if (data.inquiries) setInquiries(data.inquiries);
               } catch (e) {
                 console.error(e);

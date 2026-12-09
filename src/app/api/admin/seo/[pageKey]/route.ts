@@ -30,7 +30,7 @@ export async function PUT(
     await requireAdmin();
     const { pageKey } = await params;
     const decodedPageKey = decodeURIComponent(pageKey);
-    const body = await req.json();
+    const body = (await req.json()) as any;
 
     const validated = seoSchema.safeParse({
       ...body,

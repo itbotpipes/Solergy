@@ -6,7 +6,7 @@ import WhySolar from "@/components/WhySolar/WhySolar";
 import Services from "@/components/Services/Services";
 import Projects from "@/components/Projects/Projects";
 import FAQ from "@/components/FAQ/FAQ";
-import Testimonials from "@/components/Testimonials/Testimonials";
+// import Testimonials from "@/components/Testimonials/Testimonials";
 import Tagline from "@/components/Tagline/Tagline";
 import Contact from "@/components/Contact/Contact";
 
@@ -33,7 +33,7 @@ export default async function HomePage() {
       <Services />
       <Projects initialProjects={projects} />
       <FAQ />
-      <Testimonials />
+      {/* <Testimonials /> */}
       {/* <Tagline /> */}
       <Contact />
     </main>

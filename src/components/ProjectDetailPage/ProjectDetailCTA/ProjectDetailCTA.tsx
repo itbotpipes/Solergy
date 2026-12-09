@@ -69,7 +69,7 @@ export default function ProjectDetailCTA() {
         }),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as any;
       if (!res.ok) {
         throw new Error(data.error || 'Failed to submit inquiry');
       }

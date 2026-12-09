@@ -45,8 +45,52 @@ export default function SEOForm({ pageKey, initialConfig }: SEOFormProps) {
   );
 
   const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState<"og" | "twitter" | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: "og" | "twitter"
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingField(target);
+    setErrorMsg("");
+    try {
+      const folder = "solergy/seo";
+      const signRes = await fetch("/api/cloudinary/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder }),
+      });
+      const signData = (await signRes.json()) as any;
+      if (!signData?.signature) {
+        throw new Error(signData?.error || "Cloudinary signing failed");
+      }
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", signData.apiKey);
+      formData.append("timestamp", String(signData.timestamp));
+      formData.append("signature", signData.signature);
+      formData.append("folder", folder);
+
+      const cloudRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      const cloudData = (await cloudRes.json()) as any;
+      if (!cloudData?.secure_url) {
+        throw new Error(cloudData?.error?.message || "Cloudinary upload failed");
+      }
+      if (target === "og") setOgImage(cloudData.secure_url);
+      else setTwitterImage(cloudData.secure_url);
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to upload image");
+    } finally {
+      setUploadingField(null);
+    }
+  };
 
   const titleLength = title.length;
   const descLength = description.length;
@@ -83,7 +127,7 @@ export default function SEOForm({ pageKey, initialConfig }: SEOFormProps) {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as any;
       if (!res.ok) {
         throw new Error(data.error || "Failed to update SEO config.");
       }
@@ -235,12 +279,46 @@ export default function SEOForm({ pageKey, initialConfig }: SEOFormProps) {
             </div>
             <div className={styles.field}>
               <label>OG Social Share Image URL</label>
-              <input
-                type="url"
-                placeholder="https://res.cloudinary.com/..."
-                value={ogImage}
-                onChange={(e) => setOgImage(e.target.value)}
-              />
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                <input
+                  type="text"
+                  placeholder="https://res.cloudinary.com/... or /images/..."
+                  value={ogImage}
+                  onChange={(e) => setOgImage(e.target.value)}
+                />
+                <label
+                  style={{
+                    cursor: "pointer",
+                    padding: "8px 12px",
+                    background: "#ec4d00",
+                    color: "#fff",
+                    borderRadius: "6px",
+                    fontSize: "0.8rem",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {uploadingField === "og" ? "Uploading..." : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    disabled={uploadingField !== null}
+                    onChange={(e) => handleImageUpload(e, "og")}
+                  />
+                </label>
+              </div>
+              {ogImage && (
+                <img
+                  src={ogImage}
+                  alt="OG preview"
+                  style={{
+                    marginTop: "8px",
+                    maxHeight: "90px",
+                    borderRadius: "6px",
+                    objectFit: "cover",
+                  }}
+                />
+              )}
             </div>
           </div>
 
@@ -268,12 +346,46 @@ export default function SEOForm({ pageKey, initialConfig }: SEOFormProps) {
             </div>
             <div className={styles.field}>
               <label>Twitter Card Image URL</label>
-              <input
-                type="url"
-                placeholder="https://res.cloudinary.com/..."
-                value={twitterImage}
-                onChange={(e) => setTwitterImage(e.target.value)}
-              />
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                <input
+                  type="text"
+                  placeholder="https://res.cloudinary.com/... or /images/..."
+                  value={twitterImage}
+                  onChange={(e) => setTwitterImage(e.target.value)}
+                />
+                <label
+                  style={{
+                    cursor: "pointer",
+                    padding: "8px 12px",
+                    background: "#ec4d00",
+                    color: "#fff",
+                    borderRadius: "6px",
+                    fontSize: "0.8rem",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {uploadingField === "twitter" ? "Uploading..." : "Upload"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    disabled={uploadingField !== null}
+                    onChange={(e) => handleImageUpload(e, "twitter")}
+                  />
+                </label>
+              </div>
+              {twitterImage && (
+                <img
+                  src={twitterImage}
+                  alt="Twitter card preview"
+                  style={{
+                    marginTop: "8px",
+                    maxHeight: "90px",
+                    borderRadius: "6px",
+                    objectFit: "cover",
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>

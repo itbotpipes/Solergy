@@ -11,7 +11,7 @@ import ProjectDetailSolution from "@/components/ProjectDetailPage/ProjectDetailS
 import ProjectDetailProcess from "@/components/ProjectDetailPage/ProjectDetailProcess/ProjectDetailProcess";
 import ProjectDetailImpact from "@/components/ProjectDetailPage/ProjectDetailImpact/ProjectDetailImpact";
 import ProjectDetailGallery from "@/components/ProjectDetailPage/ProjectDetailGallery/ProjectDetailGallery";
-import ProjectDetailTestimonial from "@/components/ProjectDetailPage/ProjectDetailTestimonial/ProjectDetailTestimonial";
+// import ProjectDetailTestimonial from "@/components/ProjectDetailPage/ProjectDetailTestimonial/ProjectDetailTestimonial";
 import ProjectDetailOtherProjects from "@/components/ProjectDetailPage/ProjectDetailOtherProjects/ProjectDetailOtherProjects";
 import ProjectDetailCTA from "@/components/ProjectDetailPage/ProjectDetailCTA/ProjectDetailCTA";
 
@@ -66,7 +66,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       <ProjectDetailProcess project={project} />
       <ProjectDetailImpact project={project} />
       <ProjectDetailGallery project={project} />
-      <ProjectDetailTestimonial project={project} />
+      {/* <ProjectDetailTestimonial project={project} /> */}
       <ProjectDetailOtherProjects project={project} otherProjects={allProjects} />
       <ProjectDetailCTA />
     </main>

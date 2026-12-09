@@ -1,9 +1,8 @@
-import { getAdminFirestore } from "@/lib/firebase/admin";
+import { getAdminFirestore, type QueryDocumentSnapshot } from "@/lib/firebase/admin";
 import type { SEOPageConfig } from "@/types/seo";
 import type { SEOInput } from "@/lib/validations/seo";
 import { revalidatePath } from "next/cache";
 import PROJECTS from "@/data/projects";
-import type { QueryDocumentSnapshot } from "firebase-admin/firestore";
 
 export const DEFAULT_SEO_PAGES: Record<string, SEOPageConfig> = {
   home: {
@@ -19,14 +18,14 @@ export const DEFAULT_SEO_PAGES: Record<string, SEOPageConfig> = {
       description:
         "Cut electricity costs by up to 90% with custom engineered solar installations backed by 25-year warranties.",
       image:
-        "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&q=80",
+        "https://res.cloudinary.com/nyjuikiw/image/upload/v1796813869/solergy/seo/sewfebpmxm6rkdteg43a.webp",
     },
     twitter: {
       title: "Solergy — Solar Energy Solutions",
       description:
         "Cut electricity costs with custom engineered solar installations.",
       image:
-        "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&q=80",
+        "https://res.cloudinary.com/nyjuikiw/image/upload/v1796813869/solergy/seo/sewfebpmxm6rkdteg43a.webp",
     },
     updatedAt: Date.now() - 86400000 * 10,
   },

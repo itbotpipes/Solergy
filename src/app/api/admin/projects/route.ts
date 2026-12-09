@@ -21,7 +21,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
-    const body = await req.json();
+    const body = (await req.json()) as any;
 
     if (!body.title || !body.category || !body.size) {
       return NextResponse.json({ error: 'Title, category, and size are required fields' }, { status: 400 });

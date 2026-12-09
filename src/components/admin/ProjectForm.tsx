@@ -257,7 +257,7 @@ export default function ProjectForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ folder }),
         });
-        const signData = await signRes.json();
+        const signData = (await signRes.json()) as any;
 
         let uploadUrl = "";
 
@@ -274,7 +274,7 @@ export default function ProjectForm({
             method: "POST",
             body: uploadFormData,
           });
-          const cloudData = await cloudRes.json();
+          const cloudData = (await cloudRes.json()) as any;
 
           if (cloudData.secure_url) {
             uploadUrl = cloudData.secure_url;
@@ -373,7 +373,7 @@ export default function ProjectForm({
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as any;
 
       if (!res.ok) {
         throw new Error(data.error || "Failed to save project.");

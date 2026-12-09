@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Client / Contact</th>
+                  <th>Name</th>
                   <th>Form Type</th>
                   <th>Location</th>
                   <th>Date</th>
@@ -67,7 +67,7 @@ export default async function AdminDashboardPage() {
                 {recentInquiries.map((inq) => (
                   <tr key={inq.id}>
                     <td>
-                      <div style={{ fontWeight: 600, color: "#fff" }}>
+                      <div style={{ fontWeight: 600, color: "#0f172a" }}>
                         {inq.name || "Anonymous / Direct"}
                       </div>
                       <div style={{ fontSize: "0.75rem", color: "#64748b" }}>

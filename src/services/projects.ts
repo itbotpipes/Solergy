@@ -1,42 +1,23 @@
-import fs from 'fs';
-import path from 'path';
-import { getAdminFirestore } from '@/lib/firebase/admin';
+import { getAdminFirestore, type Firestore, type QueryDocumentSnapshot } from '@/lib/firebase/admin';
 import type { Project } from '@/types/project';
 import { revalidatePath } from 'next/cache';
-import type { QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import cmsProjectsSeed from '@/data/cms-projects.json';
 
-const LOCAL_PROJECTS_FILE = path.join(process.cwd(), 'src', 'data', 'cms-projects.json');
+let memoryProjects: Project[] | null = null;
 
 export function getLocalProjects(): Project[] {
-  try {
-    if (fs.existsSync(LOCAL_PROJECTS_FILE)) {
-      const data = fs.readFileSync(LOCAL_PROJECTS_FILE, 'utf-8');
-      const parsed = JSON.parse(data) as Project[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('Error reading local projects file:', err);
+  if (!memoryProjects) {
+    memoryProjects = Array.isArray(cmsProjectsSeed) ? ([...cmsProjectsSeed] as Project[]) : [];
   }
-  return [];
+  return memoryProjects;
 }
 
 export function saveLocalProjects(projects: Project[]): boolean {
-  try {
-    const dir = path.dirname(LOCAL_PROJECTS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(LOCAL_PROJECTS_FILE, JSON.stringify(projects, null, 2), 'utf-8');
-    return true;
-  } catch (err) {
-    console.warn('Error saving local projects file:', err);
-    return false;
-  }
+  memoryProjects = projects;
+  return true;
 }
 
-export async function syncAllProjectsToFirestore(db?: FirebaseFirestore.Firestore | null) {
+export async function syncAllProjectsToFirestore(db?: Firestore | null) {
   const firestore = db || getAdminFirestore();
   if (!firestore) return { count: 0, success: false };
   try {
@@ -56,7 +37,7 @@ export async function syncAllProjectsToFirestore(db?: FirebaseFirestore.Firestor
   }
 }
 
-async function seedFirestoreIfEmpty(db: FirebaseFirestore.Firestore) {
+async function seedFirestoreIfEmpty(db: Firestore) {
   try {
     const check = await db.collection('projects').limit(1).get();
     if (check.empty) {
@@ -115,6 +96,7 @@ export function sanitizeProject(data: Partial<Project> & { id: string }): Projec
     chartValues: data.chartValues,
     otherProjectIds: Array.isArray(data.otherProjectIds) ? data.otherProjectIds : [],
     galleryAlts: Array.isArray(data.galleryAlts) ? data.galleryAlts : [],
+    showOnHome: typeof data.showOnHome === 'boolean' ? data.showOnHome : undefined,
   };
 }
 
@@ -234,8 +216,8 @@ export async function createProject(data: Partial<Project>): Promise<Project> {
   }
   const savedLocally = saveLocalProjects(current);
 
-  if (!db && !savedLocally) {
-    throw new Error('Persistence failed: Cloud Firestore is not configured and local filesystem is read-only.');
+  if (!db) {
+    throw new Error('Persistence failed: Cloud Firestore is not configured.');
   }
 
   // 3. Revalidate paths
@@ -350,25 +332,21 @@ export async function updateProject(id: string, data: Partial<Project>): Promise
     }
   }
 
-  // 2. Best-effort update to local file (safely ignored in read-only serverless runtimes)
+  // 2. Keep fallback list updated in memory
   let savedLocally = false;
-  try {
-    let newCurrent = [...current];
-    if (idChanged) {
-      newCurrent = newCurrent.filter((p) => p.id !== targetId && p.id !== id && p.id !== finalId);
-      newCurrent.unshift(updated);
-    } else if (existingIdx !== -1) {
-      newCurrent[existingIdx] = updated;
-    } else {
-      newCurrent.unshift(updated);
-    }
-    savedLocally = saveLocalProjects(newCurrent);
-  } catch (err) {
-    console.warn('Local file write skipped (serverless environment):', err);
+  let newCurrent = [...current];
+  if (idChanged) {
+    newCurrent = newCurrent.filter((p) => p.id !== targetId && p.id !== id && p.id !== finalId);
+    newCurrent.unshift(updated);
+  } else if (existingIdx !== -1) {
+    newCurrent[existingIdx] = updated;
+  } else {
+    newCurrent.unshift(updated);
   }
+  savedLocally = saveLocalProjects(newCurrent);
 
   if (!db && !savedLocally) {
-    throw new Error('Persistence failed: Cloud Firestore is not configured and local filesystem is read-only.');
+    throw new Error('Persistence failed: Cloud Firestore is not configured.');
   }
 
   // 3. Revalidate paths across Next.js ISR/SSR

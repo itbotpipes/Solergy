@@ -1,12 +1,8 @@
-import fs from 'fs';
-import path from 'path';
-import { getAdminFirestore } from '@/lib/firebase/admin';
+import { getAdminFirestore, type Firestore, type Query, type QueryDocumentSnapshot } from '@/lib/firebase/admin';
 import type { Inquiry, InquiryStatus, InquiryNote } from '@/types/inquiry';
 import type { InquiryInput } from '@/lib/validations/inquiry';
-import type { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
-
-const LOCAL_INQUIRIES_FILE = path.join(process.cwd(), 'src', 'data', 'cms-inquiries.json');
+import cmsInquiriesSeed from '@/data/cms-inquiries.json';
 
 const DEFAULT_INQUIRIES: Inquiry[] = [
   {
@@ -52,34 +48,23 @@ const DEFAULT_INQUIRIES: Inquiry[] = [
   },
 ];
 
+let memoryInquiries: Inquiry[] | null = null;
+
 export function getLocalInquiries(): Inquiry[] {
-  try {
-    if (fs.existsSync(LOCAL_INQUIRIES_FILE)) {
-      const data = fs.readFileSync(LOCAL_INQUIRIES_FILE, 'utf-8');
-      const parsed = JSON.parse(data) as Inquiry[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('Error reading local inquiries file:', err);
+  if (!memoryInquiries) {
+    memoryInquiries =
+      Array.isArray(cmsInquiriesSeed) && cmsInquiriesSeed.length > 0
+        ? ([...cmsInquiriesSeed] as Inquiry[])
+        : [...DEFAULT_INQUIRIES];
   }
-  return DEFAULT_INQUIRIES;
+  return memoryInquiries;
 }
 
 export function saveLocalInquiries(inquiries: Inquiry[]): void {
-  try {
-    const dir = path.dirname(LOCAL_INQUIRIES_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(LOCAL_INQUIRIES_FILE, JSON.stringify(inquiries, null, 2), 'utf-8');
-  } catch (err) {
-    console.warn('Error saving local inquiries file:', err);
-  }
+  memoryInquiries = inquiries;
 }
 
-async function seedInquiriesIfEmpty(db: FirebaseFirestore.Firestore) {
+async function seedInquiriesIfEmpty(db: Firestore) {
   try {
     const check = await db.collection('inquiries').limit(1).get();
     if (check.empty) {
@@ -191,7 +176,7 @@ export async function getInquiries(params?: {
   }
 
   try {
-    let query: FirebaseFirestore.Query = db.collection('inquiries');
+    let query: Query = db.collection('inquiries');
     if (params?.status) {
       query = query.where('status', '==', params.status);
     }

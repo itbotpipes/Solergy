@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Edit2, Trash2, ExternalLink, MapPin } from "lucide-react";
 import { Project } from "@/types/project";
+import { FEATURED_PROJECT_IDS } from "@/data/projects";
 import styles from "./page.module.scss";
 
 interface AdminProjectsTableProps {
@@ -15,6 +16,7 @@ export default function AdminProjectsTable({
 }: AdminProjectsTableProps) {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [search, setSearch] = useState("");
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   useEffect(() => {
     setProjects(initialProjects);
@@ -24,13 +26,38 @@ export default function AdminProjectsTable({
     // Force fresh fetch on mount with no-store to guarantee zero-stale cache
     fetch("/api/admin/projects", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      .then((data: any) => {
         if (data?.projects && Array.isArray(data.projects)) {
           setProjects(data.projects);
         }
       })
       .catch(() => {});
   }, []);
+
+  const handleToggleHome = async (project: Project, nextChecked: boolean) => {
+    setTogglingId(project.id);
+    setProjects((prev) =>
+      prev.map((p) => (p.id === project.id ? { ...p, showOnHome: nextChecked } : p))
+    );
+
+    try {
+      const res = await fetch(`/api/admin/projects/${encodeURIComponent(project.id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showOnHome: nextChecked }),
+      });
+      if (!res.ok) {
+        throw new Error("Failed to update");
+      }
+    } catch {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === project.id ? { ...p, showOnHome: !nextChecked } : p))
+      );
+      alert("Failed to update Home visibility.");
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const handleDelete = async (id: string, title: string) => {
     if (!window.confirm(`Are you sure you want to delete project "${title}"?`)) {
@@ -94,13 +121,14 @@ export default function AdminProjectsTable({
                 <th>Capacity</th>
                 <th>Location</th>
                 <th>Date</th>
+                <th style={{ textAlign: "center" }}>Show on Home</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: "center", padding: "32px" }}>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "32px" }}>
                     No projects found. Click &quot;New Project&quot; to add one.
                   </td>
                 </tr>
@@ -138,6 +166,25 @@ export default function AdminProjectsTable({
                         </div>
                       </td>
                       <td style={{ color: "#94a3b8" }}>{project.date}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <input
+                          type="checkbox"
+                          checked={
+                            typeof project.showOnHome === "boolean"
+                              ? project.showOnHome
+                              : FEATURED_PROJECT_IDS.includes(project.id)
+                          }
+                          disabled={togglingId === project.id}
+                          onChange={(e) => handleToggleHome(project, e.target.checked)}
+                          title="Show this project on the Home page"
+                          style={{
+                            width: "18px",
+                            height: "18px",
+                            accentColor: "#ec4d00",
+                            cursor: togglingId === project.id ? "wait" : "pointer",
+                          }}
+                        />
+                      </td>
                       <td>
                         <div className={styles.actionsCell}>
                           <Link

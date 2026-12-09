@@ -8,7 +8,6 @@ export default function WhySolergy() {
     <section className={styles.whySolergy}>
       <div className={styles.inner}>
         <div className={styles.imageWrap}>
-          <span className={styles.arc} aria-hidden="true" />
           <Image
             src={houseImage}
             alt="House with solar panels at sunset"

@@ -1,10 +1,8 @@
-import fs from 'fs';
-import path from 'path';
-import { getAdminFirestore } from '@/lib/firebase/admin';
+import { getAdminFirestore, type Firestore, type Query, type QueryDocumentSnapshot } from '@/lib/firebase/admin';
 import type { Product, ProductStatus } from '@/types/product';
 import type { ProductInput } from '@/lib/validations/product';
 import { revalidatePath } from 'next/cache';
-import type { QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import cmsProductsSeed from '@/data/cms-products.json';
 
 export const DEFAULT_PRODUCTS: Product[] = [
   {
@@ -259,38 +257,24 @@ export const DEFAULT_PRODUCTS: Product[] = [
   }
 ];
 
-// Local JSON persistence file path
-const LOCAL_PRODUCTS_FILE = path.join(process.cwd(), 'src', 'data', 'cms-products.json');
+let memoryProducts: Product[] | null = null;
 
 function getLocalProducts(): Product[] {
-  try {
-    if (fs.existsSync(LOCAL_PRODUCTS_FILE)) {
-      const data = fs.readFileSync(LOCAL_PRODUCTS_FILE, 'utf-8');
-      const parsed = JSON.parse(data) as Product[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('Error reading local products file:', err);
+  if (!memoryProducts) {
+    memoryProducts =
+      Array.isArray(cmsProductsSeed) && cmsProductsSeed.length > 0
+        ? ([...cmsProductsSeed] as Product[])
+        : [...DEFAULT_PRODUCTS];
   }
-  return [...DEFAULT_PRODUCTS];
+  return memoryProducts;
 }
 
 function saveLocalProducts(products: Product[]): void {
-  try {
-    const dir = path.dirname(LOCAL_PRODUCTS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(LOCAL_PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf-8');
-  } catch (err) {
-    console.warn('Error saving local products file:', err);
-  }
+  memoryProducts = products;
 }
 
 // Auto-seed helper for Firestore
-async function seedFirestoreIfEmpty(db: FirebaseFirestore.Firestore) {
+async function seedFirestoreIfEmpty(db: Firestore) {
   try {
     const check = await db.collection('products').limit(1).get();
     if (check.empty) {
@@ -349,7 +333,7 @@ export async function getAllProducts(statusFilter?: ProductStatus): Promise<Prod
   try {
     await seedFirestoreIfEmpty(db);
 
-    let query: FirebaseFirestore.Query = db.collection('products');
+    let query: Query = db.collection('products');
     if (statusFilter) {
       query = query.where('status', '==', statusFilter);
     }
