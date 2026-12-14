@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   ExternalLink,
   LogOut,
+  Quote,
 } from "lucide-react";
 import Image from "next/image";
 import logo from "@/assets/solergy-black.png";
@@ -42,6 +43,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { label: "Projects", href: "/admin/projects", icon: Package },
+    { label: "Testimonials", href: "/admin/testimonials", icon: Quote },
     { label: "Form Inquiries", href: "/admin/inquiries", icon: Inbox },
     { label: "SEO Management", href: "/admin/seo", icon: Search },
   ];

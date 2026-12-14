@@ -6,11 +6,12 @@ import WhySolar from "@/components/WhySolar/WhySolar";
 import Services from "@/components/Services/Services";
 import Projects from "@/components/Projects/Projects";
 import FAQ from "@/components/FAQ/FAQ";
-// import Testimonials from "@/components/Testimonials/Testimonials";
+import Testimonials from "@/components/Testimonials/Testimonials";
 import Tagline from "@/components/Tagline/Tagline";
 import Contact from "@/components/Contact/Contact";
 
 import { getAllProjects } from "@/services/projects";
+import { getTestimonialsSettings } from "@/services/testimonials";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const projects = await getAllProjects();
+  const [projects, testimonialsSettings] = await Promise.all([
+    getAllProjects(),
+    getTestimonialsSettings(),
+  ]);
 
   return (
     <main>
@@ -33,7 +37,9 @@ export default async function HomePage() {
       <Services />
       <Projects initialProjects={projects} />
       <FAQ />
-      {/* <Testimonials /> */}
+      {testimonialsSettings.enabled && testimonialsSettings.items.length > 0 && (
+        <Testimonials items={testimonialsSettings.items} />
+      )}
       {/* <Tagline /> */}
       <Contact />
     </main>

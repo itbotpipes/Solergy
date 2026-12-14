@@ -3,17 +3,22 @@
 import { useRef } from 'react';
 import TestimonialCard from './TestimonialCard';
 import useInView from '../../hooks/useInView';
-import TESTIMONIALS from '../../data/testimonials';
+import TESTIMONIALS, { type Testimonial } from '../../data/testimonials';
 import styles from './Testimonials.module.scss';
 import reveal from '../../styles/reveal.module.scss';
 
-export default function Testimonials() {
+export interface TestimonialsProps {
+  items?: Testimonial[];
+}
+
+export default function Testimonials({ items }: TestimonialsProps) {
   const cardsRef = useRef<HTMLDivElement>(null);
   const visible = useInView(cardsRef);
   const sectionRef = useRef<HTMLElement>(null);
   const sectionVisible = useInView(sectionRef, 0.1);
 
-  const marqueeTestimonials = [...TESTIMONIALS, ...TESTIMONIALS];
+  const list = items && items.length > 0 ? items : TESTIMONIALS;
+  const marqueeTestimonials = [...list, ...list];
 
   return (
     <section

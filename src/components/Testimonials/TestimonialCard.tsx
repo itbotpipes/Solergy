@@ -1,5 +1,3 @@
-import Image from 'next/image';
-import avatar from '../../assets/user-avatar.png';
 import styles from './Testimonials.module.scss';
 
 const DOTS = Array.from({ length: 15 });
@@ -26,7 +24,6 @@ export default function TestimonialCard({ quote, name, role, rating }: Testimoni
       </span>
 
       <div className={styles.footer}>
-        <Image src={avatar} alt={name} className={styles.avatar} width={48} height={48} />
         <div>
           <p className={styles.name}>{name}</p>
           <p className={styles.role}>{role}</p>
